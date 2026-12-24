@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#15171E">
+<title>astroNOT: Lock Screen notes for iPhone and iPad</title>
+<meta name="description" content="Notes and lists that float on your Lock Screen. Tick them there, hide them behind an eclipse, or beam them to a friend. Free, no ads, no account.">
+<meta property="og:site_name" content="astroNOT"><meta property="og:type" content="website">
+<meta property="og:title" content="A signal for you"><meta property="og:description" content="Open the link to read the note. Sent with astroNOT.">
+<meta property="og:image" content="https://10lbsislu.github.io/astronot/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6851611914">
+<link rel="canonical" href="https://10lbsislu.github.io/astronot/">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css"><link rel="modulepreload" href="note.js"><link rel="modulepreload" href="link.js">
+<script src="start.js"></script><script type="module" src="app.js"></script>
+</head>
+<body>
+<header><a href="./" aria-label="astroNOT"><img src="logo.svg" alt="astroNOT" width="219" height="30"></a><nav class="front"><a href="help.html" data-w="settings.help" data-tr="tr/help.html">Help</a></nav></header>
+<main class="front">
+<section class="hero">
+<div><h1 data-w="web.lead">Notes that float on your Lock Screen</h1><p class="lead" data-w="web.text">Write it down and send it up. astroNOT keeps your notes and lists in orbit on your Lock Screen. Tick them there, hide them behind an eclipse, or beam them to a friend.</p><a class="button main get" href="https://apps.apple.com/app/id6851611914" data-w="web.get">Get the free app</a><p class="small soft" data-w="web.free">Free. No ads, no account, no tracking.</p></div>
+<div class="phone"><p id="date"></p><p id="time"></p><div id="live"></div></div>
+</section>
+<section id="shelf"></section>
+</main>
+<main id="signal" aria-live="polite"></main>
+<footer><span>© 2026 astroNOT</span><a href="help.html" data-w="settings.help" data-tr="tr/help.html">Help</a><a href="privacy.html" data-w="settings.privacy" data-tr="tr/privacy.html">Privacy</a></footer>
+<div id="toast" role="status"></div>
+</body>
+</html>

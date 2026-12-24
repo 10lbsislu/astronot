@@ -1,0 +1,68 @@
+@font-face { font-family: Archivo; src: url(font/Archivo.woff2) format("woff2"); font-weight: 600; font-display: swap }
+@font-face { font-family: AstroWide; src: url(font/AstroWide.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: AstroGrotesk; src: url(font/AstroGrotesk.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: AstroMono; src: url(font/AstroMono.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: AstroSci; src: url(font/AstroSci.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: AstroPixel; src: url(font/AstroPixel.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: AstroHand; src: url(font/AstroHand.woff2) format("woff2"); font-display: swap }
+:root { color-scheme: dark; --ink: #0B0C10; --paper: #F3F4F6; --soft: #A2A7B4; --spark: #FF5B2E; --hair: rgba(255, 255, 255, .11); --head: Archivo, -apple-system, system-ui, sans-serif }
+* { box-sizing: border-box }
+html { background: var(--ink); -webkit-text-size-adjust: 100% }
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; color: var(--paper); font: 17px/1.55 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background: linear-gradient(#15171E, #0B0C10 420px) no-repeat; -webkit-tap-highlight-color: transparent }
+.wait main, .wait header nav, .wait footer { visibility: hidden }
+[hidden] { display: none !important }
+a { color: inherit; text-underline-offset: 3px }
+h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.12; letter-spacing: -.012em; margin: 0; text-wrap: balance }
+p { margin: 0 }
+:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px }
+header, main, footer { width: min(1120px, 100%); margin-inline: auto; padding-inline: 24px }
+header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 22px }
+header img { display: block; height: 30px; width: auto }
+nav { display: flex; align-items: center; gap: 22px; font-size: 15px }
+nav a { text-decoration: none; color: var(--soft) } nav a:hover { color: var(--paper) }
+footer { margin-top: auto; padding-block: 40px 30px; color: var(--soft); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 22px }
+.soft { color: var(--soft) } .small { font-size: 14px; max-width: 420px }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 28px; border-radius: 26px; border: 0; font: 600 17px/1.2 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; text-align: center; text-decoration: none; cursor: pointer; background: var(--paper); color: var(--ink); transition: transform .2s, opacity .2s }
+.button:hover { opacity: .9 } .button:active { transform: scale(.97) }
+.button.thin { background: rgba(255, 255, 255, .08); color: var(--paper); box-shadow: inset 0 0 0 1px var(--hair) }
+.button.bare { background: none; color: var(--soft); min-height: 44px; font-weight: 500; font-size: 15px }
+.row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center }
+.field { width: 100%; min-height: 54px; padding: 0 22px; border-radius: 27px; border: 1px solid var(--hair); background: rgba(255, 255, 255, .07); color: var(--paper); font: inherit }
+.field::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4) }
+
+/* front page */
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 60px; align-items: center; padding-block: 56px 76px }
+.hero h1 { font-size: clamp(36px, 5vw, 60px) } .hero .lead { margin: 24px 0 32px; font-size: 19px; color: var(--soft); max-width: 500px }
+.hero .small { margin-top: 18px }
+.phone { justify-self: center; width: min(350px, 100%); padding: 30px 16px 90px; border-radius: 56px 56px 0 0; border: 1.5px solid rgba(255, 255, 255, .22); border-bottom: 0; background: linear-gradient(rgba(255, 255, 255, .07), transparent); -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); text-align: center }
+#date { font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, .72) } #time { font-size: 74px; line-height: 1.05; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-bottom: 22px }
+#live { text-align: start }
+#shelf { columns: 3; column-gap: 16px; padding-bottom: 40px } #shelf > * { break-inside: avoid; margin-bottom: 16px } #shelf a { display: block; text-decoration: none; transition: transform .25s } #shelf a:hover { transform: translateY(-3px) }
+.note .front { display: none } body:not(.note) #signal { display: none }
+@media (max-width: 880px) { .hero { grid-template-columns: 1fr; gap: 48px; padding-block: 28px 40px; text-align: center } .hero .lead, .hero .small { margin-inline: auto } #shelf { columns: 2 } }
+@media (max-width: 560px) { header, main, footer { padding-inline: 18px } #shelf { columns: 1; max-width: 400px; margin-inline: auto } }
+
+/* one note */
+#signal { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding-block: 24px 40px; text-align: center }
+#signal > .card { width: min(440px, 100%) } #signal h1 { font-size: 26px; max-width: 480px; overflow-wrap: anywhere } #signal h1.from { font: 600 18px/1.4 -apple-system, system-ui, sans-serif; letter-spacing: 0 } .when { font-size: 20px; font-weight: 600 }
+#signal .eclipse { width: 124px; margin: 18px 0 } #signal .well { width: 280px } .stack { display: flex; flex-direction: column; gap: 12px; width: min(340px, 100%) } .stack .field { text-align: center } .bad { color: #FF7A54; font-size: 15px; min-height: 1.5em }
+.in > * { animation: in .5s both cubic-bezier(.2, .7, .3, 1) } @keyframes in { from { opacity: 0; transform: translateY(10px) } }
+.shake { animation: shake .4s } @keyframes shake { 20%, 60% { transform: translateX(-8px) } 40%, 80% { transform: translateX(8px) } }
+.scan { position: relative; width: 300px; height: 300px; display: grid; place-items: center } .scan .planet { width: 150px } .scan i { position: absolute; inset: 0; border: 1px solid var(--paper); border-radius: 50%; opacity: 0; animation: ring 4.5s linear infinite } .scan i:nth-child(2) { animation-delay: -1.5s } .scan i:nth-child(3) { animation-delay: -3s } @keyframes ring { 0% { transform: scale(.45); opacity: 0 } 15% { opacity: .38 } 100% { transform: scale(1); opacity: 0 } }
+.reveal { animation: reveal 1.1s .1s both cubic-bezier(.5, 0, .2, 1) !important } @keyframes reveal { from { clip-path: inset(0 0 100% 0 round 26px) } to { clip-path: inset(0 0 0 0 round 26px) } }
+.fall { animation: fall .9s both cubic-bezier(.6, 0, .9, .4) !important } @keyframes fall { 40% { transform: translateY(6vh) rotate(-3deg) scale(.7, .9) } to { transform: translateY(42vh) rotate(24deg) scale(.01, .06); opacity: .4 } }
+#toast { position: fixed; inset: auto 0 30px; margin-inline: auto; width: fit-content; max-width: calc(100% - 40px); padding: 13px 22px; border-radius: 24px; background: #23262F; box-shadow: inset 0 0 0 1px var(--hair); font-weight: 500; opacity: 0; transform: translateY(16px); transition: .3s; pointer-events: none } #toast.on { opacity: 1; transform: none }
+.skies { display: flex; gap: 10px; width: min(440px, 100%); overflow-x: auto; padding: 5px; scrollbar-width: none } .skies button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; background: linear-gradient(135deg, var(--a), var(--b)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18) } .skies button[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--c) } #signal > .field { max-width: 440px }
+
+/* a card, 340 units wide */
+.card { container-type: inline-size; border-radius: 26px; overflow: hidden; text-align: start; color: var(--paper); background: linear-gradient(135deg, var(--a), var(--b)); position: relative } .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10); pointer-events: none }
+.page { --u: 1px; --p: calc(var(--pt) * var(--u)); position: relative; padding: calc(24 * var(--u)); min-height: max(calc(160 * var(--u)), calc((var(--low, 0) + 24) * var(--u))); font-size: calc(var(--p) * var(--fit)); line-height: calc(var(--p) * var(--line)); font-weight: 600; overflow-wrap: anywhere } @supports (width: 1cqw) { .page { --u: calc(100cqw / 340) } }
+.page p { white-space: pre-wrap } .page .planet { position: absolute; top: calc(4 * var(--u)); right: calc(4 * var(--u)); width: calc(112 * var(--u)); height: calc(112 * var(--u)) } .page .air { float: right; width: calc(96 * var(--u)); height: calc(82 * var(--u)) } .right .page .planet { right: auto; left: calc(4 * var(--u)) } .right .page .air { float: left }
+.page .do { padding-inline-start: calc(1.2 * var(--p)); text-indent: calc(-1.2 * var(--p)); margin-bottom: calc(.18 * var(--p)) } .page .do > * { text-indent: 0 } .box { display: inline-block; width: calc(.92 * var(--p)); height: calc(.92 * var(--p)); margin-inline-end: calc(.28 * var(--p)); vertical-align: middle; position: relative; top: calc(-.06 * var(--p)) } .done > span { color: rgba(243, 244, 246, .42); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--c) 55%, transparent); text-decoration-thickness: calc(.05 * var(--p)) }
+.tick { all: unset; cursor: pointer; display: inline; text-indent: 0 } .tick:focus-visible .box { outline: 2px solid var(--paper); border-radius: 50% } .page .ink { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none } .shut .page { display: grid; place-items: center; min-height: calc(190 * var(--u)) } .shut .eclipse { width: calc(104 * var(--u)) }
+.edit .page { --pt: 26; --fit: 1; --line: 1.3; min-height: calc(210 * var(--u)) } .edit textarea { display: block; width: calc(100% - 92 * var(--u)); min-height: calc(160 * var(--u)); padding: 0; border: 0; outline: 0; resize: none; background: none; color: inherit; font: inherit; field-sizing: content }
+.voice-round { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif } .voice-serif { font-family: ui-serif, "New York", Georgia, serif } .voice-serif .page { font-weight: 500 } .voice-wide { font-family: AstroWide, system-ui, sans-serif } .voice-light { font-stretch: 125% } .voice-light .page { font-weight: 300 } .voice-grotesk { font-family: AstroGrotesk, system-ui, sans-serif } .voice-mono { font-family: AstroMono, ui-monospace, monospace } .voice-sci { font-family: AstroSci, system-ui, sans-serif } .voice-pixel { font-family: AstroPixel, ui-monospace, monospace } .voice-hand { font-family: AstroHand, cursive } :is(.voice-wide, .voice-grotesk, .voice-mono, .voice-sci, .voice-pixel, .voice-hand) .page { font-weight: 400 }
+
+/* help and privacy */
+.words { max-width: 760px; padding-block: 30px 60px } .words h1 { font-size: clamp(32px, 5vw, 44px); margin-bottom: 18px } .words h2 { font-size: 21px; margin: 42px 0 8px } .words p, .words li { color: #C9CCD5 } .words p + p { margin-top: 12px } .words strong { color: var(--paper) } .words li { margin: 6px 0 } details { border-top: 1px solid var(--hair); padding: 16px 0 } details:last-of-type { border-bottom: 1px solid var(--hair) } summary { cursor: pointer; font-weight: 600 } details p { margin-top: 10px }
+@media (prefers-reduced-motion: reduce) { .in > *, .scan i, .reveal, .fall, .shake { animation-duration: .01s !important; animation-delay: 0s !important } }
