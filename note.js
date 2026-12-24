@@ -1,5 +1,4 @@
-// Draws notes the way the app does (Shared/Painter.swift, Shared/Body.swift, Shared/Ink.swift). A card is 340 units wide; --u is one of them.
-import { BODIES } from './link.js';
+// Draws notes the way the app does (Shared/Painter.swift, Shared/Moon.swift, Shared/Ink.swift). A card is 340 units wide; --u is one of them.
 export const WORLD = {   // two calm tones, and one for small things
   void: ['#1B1E27', '#101218', '#C3CBDD'], andromeda: ['#2E2456', '#181130', '#B9A5FF'], aurora: ['#0E3F3C', '#062321', '#72E2C3'], nova: ['#511A36', '#2A0C1C', '#FF95B4'], solar: ['#4F2F0F', '#291707', '#FFC27A'],
   neptune: ['#163A78', '#0A1D43', '#94C4FF'], mars: ['#5A2517', '#2E120A', '#FFA17E'], ice: ['#24455A', '#112530', '#BCE6F8'], saturn: ['#463A1C', '#251D0C', '#EFD292'], orchid: ['#45205E', '#250F35', '#DFA9FF'],
@@ -10,48 +9,14 @@ const PENS = ['#FFFFFF', '#7FD6F2', '#7C97FF', '#B596FF', '#FF8AC4', '#FF6F61', 
 
 export function el(tag, attrs = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v); e.append(...kids.filter(k => k != null)); return e; }
 function s(tag, attrs = {}, ...kids) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.append(...kids); return e; }
-const mix = (hex, k) => '#' + [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16); return Math.round(v + (255 - v) * k).toString(16).padStart(2, '0'); }).join('');
 const r2 = v => Math.round(v * 1000) / 1000, circle = (x, y, r, fill, more = {}) => s('circle', { cx: x, cy: y, r, fill, ...more });
 
-// ---- planets: the radius is 1 inside, 28 of 100 outside
+// ---- the moon of a list: as full as the list is done
 let count = 0;
-function ball(a, b, night, alpha, ...on) {
-  const id = 'b' + (++count), g = s('g', {}, s('defs', {}, s('linearGradient', { id: id + 'g', gradientUnits: 'userSpaceOnUse', x1: -0.7, y1: -0.7, x2: 0.7, y2: 0.7 }, s('stop', { offset: 0, 'stop-color': a }), s('stop', { offset: 1, 'stop-color': b })), s('clipPath', { id: id + 'c' }, circle(0, 0, 1))));
-  const face = s('g', { 'clip-path': `url(#${id}c)` }, circle(0, 0, 1, `url(#${id}g)`), ...on); if (night) face.append(s('path', { d: 'M-2-2H2V2H-2ZM.78-.32A1.1 1.1 0 1 0-1.42-.32A1.1 1.1 0 1 0 .78-.32Z', 'fill-rule': 'evenodd', fill: night, 'fill-opacity': alpha })); g.append(face); return g;
-}
-const half = (a, b, front) => front ? `M${a} 0A${a} ${b} 0 0 1 ${-a} 0` : `M${-a} 0A${a} ${b} 0 0 1 ${a} 0`, hoop = (b, w, color, front) => s('path', { d: half(1.66, b, front), transform: 'rotate(20)', fill: 'none', stroke: color, 'stroke-width': w });
-function ringed(b, gap, width, back, front, body) {   // the ring passes in front with a little air around it
-  const id = 'r' + (++count); return s('g', {}, s('defs', {}, s('mask', { id, maskUnits: 'userSpaceOnUse', x: -2, y: -2, width: 4, height: 4 }, s('rect', { x: -2, y: -2, width: 4, height: 4, fill: '#fff' }), hoop(b, gap, '#000', true))), s('g', { mask: `url(#${id})` }, hoop(b, width, back, false), body), hoop(b, width, front, true));
-}
-function blob(q, fill) { const n = q.length / 2, at = i => { const k = (i + n) % n; return [q[2 * k], q[2 * k + 1]]; }; let d = 'M' + at(0); for (let i = 0; i < n; i++) { const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; d += `C${[b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, ...c].map(r2)}`; } return s('path', { d: d + 'Z', fill }); }
-const bands = (deg, list) => { const g = s('g', { transform: `rotate(${deg})` }); for (const [y, h, c] of list) g.append(s('rect', { x: -1.2, y, width: 2.4, height: h, fill: c })); return g; };
-export function tonight(now = Date.now()) { const p = ((now / 1000 - 947182440) / 86400 / 29.530588853) % 1; return [(1 - Math.cos(p * 2 * Math.PI)) / 2, p < 0.5]; }
-function moon(lit, grows) {
-  const spots = [[-0.34, -0.30, 0.24], [0.30, 0.38, 0.19], [0.38, -0.38, 0.13], [-0.26, 0.42, 0.11], [0.02, -0.72, 0.08]].map(([x, y, r]) => circle(x, y, r, '#CDD1DA')); if (lit >= 0.995) return ball('#FFFFFF', '#DDE0E7', null, 0, ...spots);
-  const w = 2 * Math.max(0, lit) - 1; let d = 'M0 1.03A1.03 1.03 0 0 1 0-1.03'; for (let j = 0; j <= 40; j++) { const a = -Math.PI / 2 + j / 40 * Math.PI; d += `L${r2(-w * Math.cos(a))} ${r2(1.03 * Math.sin(a))}`; }
-  return ball('#FFFFFF', '#DDE0E7', null, 0, ...spots, s('path', { d: d + 'Z', fill: '#2A2D37', transform: `rotate(-18.33)${grows ? '' : 'scale(-1 1)'}` }));
-}
-const BODY = {
-  saturn: () => ringed(0.50, 0.40, 0.17, '#CFAE74', '#EBD3A2', ball('#F0D9AB', '#D4AF72', '#8D6C3D', 0.7)),
-  earth: () => ball('#5B93FF', '#2F63DB', '#1C3C93', 0.62, ...[[-0.98, -0.42, -0.62, -0.84, -0.12, -0.80, -0.02, -0.54, -0.28, -0.36, -0.34, -0.10, -0.58, 0.02, -0.86, -0.12], [-0.34, 0.10, 0.02, 0.14, 0.20, 0.40, 0.04, 0.74, -0.10, 1.04, -0.24, 0.70, -0.40, 0.40], [0.46, -0.72, 0.90, -0.60, 1.10, -0.10, 0.88, 0.34, 0.62, 0.30, 0.58, -0.02, 0.32, -0.22, 0.30, -0.52]].map(q => blob(q, '#9BE3BE'))),
-  mars: () => ball('#FF9068', '#E0603A', '#8A2F17', 0.7, ...[[-0.38, -0.02, 0.27], [0.26, 0.46, 0.18], [0.22, -0.42, 0.13], [-0.22, 0.60, 0.10]].map(([x, y, r]) => circle(x, y, r, '#C9502D')), blob([-0.52, -1.10, 0.52, -1.10, 0.34, -0.80, 0.02, -0.72, -0.30, -0.82], '#FBEDE6')),
-  jupiter: () => { const g = bands(-11.46, [[-0.78, 0.16, '#D9A878'], [-0.42, 0.24, '#C57F52'], [0.04, 0.10, '#DDB085'], [0.30, 0.28, '#C57F52'], [0.76, 0.12, '#D9A878']]); g.append(s('ellipse', { cx: 0.21, cy: 0.44, rx: 0.33, ry: 0.22, fill: '#F6E6CF' }), s('ellipse', { cx: 0.21, cy: 0.44, rx: 0.24, ry: 0.15, fill: SPARK })); return ball('#F6E6CF', '#E3C49E', '#8B5835', 0.75, g); },
-  neptune: () => ball('#7BA4FF', '#4672EA', '#213C96', 0.8, bands(18.33, [[-0.62, 0.13, '#9DBDFF'], [-0.24, 0.22, '#3A61D3'], [0.30, 0.08, '#9DBDFF'], [0.56, 0.16, '#3A61D3']])),
-  sun: () => s('g', {}, s('g', { transform: 'scale(.8)' }, ball('#FFCF66', '#FF9F33')), circle(0, 0, 1, 'none', { stroke: '#FFB64A', 'stroke-width': 0.055 })),
-  hole: () => ringed(0.36, 0.34, 0.13, PAPER, PAPER, s('g', {}, circle(0, 0, 0.855, PAPER), circle(0, 0, 0.715, '#000'))),
-};
-
-// One satellite for each planet, all on the same clock: once around in twenty seconds.
-const TILT = 20 * Math.PI / 180, spot = a => { const x = 45.5 * Math.cos(a), y = 15 * Math.sin(a); return [x * Math.cos(TILT) - y * Math.sin(TILT), x * Math.sin(TILT) + y * Math.cos(TILT)]; };
-const flying = new Set(), calm = matchMedia('(prefers-reduced-motion: reduce)'); let running = false;
-function place(m, t) { const a = 0.35 * Math.PI + t / 20000 * 2 * Math.PI, [x, y] = spot(a), front = Math.sin(a) >= 0; m.front.setAttribute('cx', r2(x)); m.front.setAttribute('cy', r2(y)); m.back.setAttribute('cx', r2(x)); m.back.setAttribute('cy', r2(y)); m.front.setAttribute('opacity', front ? 1 : 0); m.back.setAttribute('opacity', front ? 0 : 1); }
-function fly() { for (const m of flying) if (m.svg.isConnected) { m.seen = true; place(m, Date.now()); } else if (m.seen) flying.delete(m); if (flying.size && !calm.matches) requestAnimationFrame(fly); else running = false; }
-export function planet(id, lit = null, accent = PAPER) {
-  const k = BODIES[id - 1]; if (!k) return null; const orbit = k !== 'saturn' && k !== 'hole', svg = s('svg', { viewBox: '-50 -50 100 100', class: 'planet', 'aria-hidden': 'true', focusable: 'false' });
-  const arc = front => s('path', { d: half(45.5, 15, front), transform: 'rotate(20)', fill: 'none', stroke: accent, 'stroke-width': 1.1, 'stroke-opacity': front ? 0.62 : 0.30 }), m = { svg, back: circle(0, 0, 3.3, mix(accent, 0.35)), front: circle(0, 0, 3.3, mix(accent, 0.75)) }, [now, grows] = tonight();
-  if (orbit) svg.append(arc(false)); svg.append(m.back, s('g', { transform: 'scale(28)' }, k === 'moon' ? moon(lit ?? Math.max(0.10, now), lit != null || grows) : BODY[k]()));
-  if (k !== 'moon' && lit != null) { const ring = more => circle(0, 0, 33.8, 'none', { stroke: accent, 'stroke-width': 2.5, ...more }); svg.append(ring({ 'stroke-opacity': 0.22 })); if (lit > 0) svg.append(ring({ pathLength: 1, 'stroke-dasharray': `${lit} 1`, 'stroke-linecap': 'round', transform: 'rotate(-90)' })); }
-  if (orbit) svg.append(arc(true)); svg.append(m.front); place(m, Date.now()); flying.add(m); if (!running && !calm.matches) { running = true; requestAnimationFrame(fly); } return svg;
+function moon(lit) {
+  const id = 'm' + (++count), part = lit < 0.995, w = 2 * Math.max(0, lit) - 1; let d = 'M0 1.03A1.03 1.03 0 0 1 0-1.03'; for (let j = 0; j <= 40; j++) { const a = -Math.PI / 2 + j / 40 * Math.PI; d += `L${r2(-w * Math.cos(a))} ${r2(1.03 * Math.sin(a))}`; }
+  return s('svg', { viewBox: '-1 -1 2 2', class: 'moon', 'aria-hidden': 'true', focusable: 'false' }, s('defs', {}, s('linearGradient', { id: id + 'g', gradientUnits: 'userSpaceOnUse', x1: -0.7, y1: -0.7, x2: 0.7, y2: 0.7 }, s('stop', { offset: 0, 'stop-color': '#FFFFFF' }), s('stop', { offset: 1, 'stop-color': '#DDE0E7' })), s('clipPath', { id }, circle(0, 0, 0.99))),
+    s('g', { 'clip-path': `url(#${id})` }, circle(0, 0, 1, `url(#${id}g)`), ...[[-0.34, -0.30, 0.24], [0.30, 0.38, 0.19], [0.38, -0.38, 0.13], [-0.26, 0.42, 0.11], [0.02, -0.72, 0.08]].map(([x, y, r]) => circle(x, y, r, '#CDD1DA')), ...(part ? [s('path', { d: d + 'Z', fill: '#2A2D37', transform: 'rotate(-18.33)' })] : [])), ...(part ? [circle(0, 0, 0.965, 'none', { stroke: '#fff', 'stroke-opacity': 0.26, 'stroke-width': 0.05 })] : []));
 }
 export function eclipse() { const id = 'e' + (++count); return s('svg', { viewBox: '-1 -1 2 2', class: 'eclipse', 'aria-hidden': 'true' }, s('defs', {}, s('clipPath', { id }, circle(0, 0, 0.995))), circle(0, 0, 0.995, PAPER), circle(0.05, 0.05, 0.985, '#000', { 'clip-path': `url(#${id})` })); }
 // Space around a black hole, as physicists draw it.
@@ -63,12 +28,15 @@ export function well() {
 
 // ---- words
 const RTL = /^[^\p{Alphabetic}]*[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/u; export const rtl = t => RTL.test(t);
-function points(t, size) { if (size > 0) return [18, 23, 30, 41][Math.min(size, 4) - 1]; const n = t.length, lines = t.split('\n').length, long = Math.max(0, ...t.split(/\s+/).map(x => [...x].length)); return n <= 26 && lines <= 3 && long <= 8 ? 41 : n <= 90 && lines <= 5 && long <= 13 ? 30 : n <= 420 ? 23 : 18; }
+const WIDE = /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\u{1F300}-\u{1FAFF}\u{20000}-\u{3FFFD}]/u, BREAKS = /[\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF\u2E80-\uA4CF\uF900-\uFAFF\uFF00-\uFFEF]/;
+/// How much room words take: accents none, the letters of East Asia and emoji twice as much. The app counts the same way.
+const bulk = t => { let n = 0; for (const x of t) n += x < '\u0300' ? 1 : /[\p{M}\p{Cf}]/u.test(x) ? 0 : WIDE.test(x) ? 2 : 1; return n; };
+function points(t, size) { if (size > 0) return [18, 23, 30, 41][Math.min(size, 4) - 1]; if (t.length > 4000) return 18; const n = bulk(t), lines = t.split('\n').length, long = Math.max(0, ...t.split(/\s+/).filter(x => !BREAKS.test(x)).map(bulk)); return n <= 26 && lines <= 3 && long <= 8 ? 41 : n <= 90 && lines <= 5 && long <= 13 ? 30 : n <= 420 ? 23 : 18; }
 export function progress(t) { const l = t.split('\n'), d = l.filter(x => x.startsWith('☑ ')).length, n = d + l.filter(x => x.startsWith('☐ ')).length; return n ? d / n : null; }
 export function toggle(t, i) { const l = t.split('\n'); l[i] = l[i].startsWith('☐ ') ? '☑ ' + l[i].slice(2) : l[i].startsWith('☑ ') ? '☐ ' + l[i].slice(2) : l[i]; return l.join('\n'); }
 function box(on, accent) { return on ? s('svg', { viewBox: '0 0 1 1', class: 'box', 'aria-hidden': 'true' }, circle(0.5, 0.5, 0.41, accent), s('path', { d: 'M.31 .52L.45 .66L.70 .37', fill: 'none', stroke: NIGHT, 'stroke-width': 0.115, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) : s('svg', { viewBox: '0 0 1 1', class: 'box', 'aria-hidden': 'true' }, circle(0.5, 0.5, 0.38, 'none', { stroke: accent, 'stroke-width': 0.085 })); }
 function words(n, from, to, plain) {   // coloured words and tags. Places are counted like in the app, in UTF-16
-  const cut = []; if (!plain) { const t = n.text.slice(from, to); for (const m of t.matchAll(/#[\p{L}\p{N}_]{2,30}/gu)) if (!/[\p{L}\p{N}&/]$/u.test(t.slice(0, m.index))) cut.push([from + m.index, from + m.index + m[0].length, 'var(--c)']); for (const m of n.marks ?? []) if (m.at < to && m.at + m.length > from) cut.push([Math.max(from, m.at), Math.min(to, m.at + m.length), PENS[m.color % PENS.length]]); }
+  const cut = []; if (!plain) { const t = n.text.slice(from, to); for (const m of t.matchAll(/#[\p{L}\p{M}\p{N}_\u200C\u200D]{2,30}/gu)) if (!/[\p{L}\p{M}\p{N}&/]$/u.test(t.slice(0, m.index))) cut.push([from + m.index, from + m.index + m[0].length, 'var(--c)']); for (const m of n.marks ?? []) if (m.at < to && m.at + m.length > from) cut.push([Math.max(from, m.at), Math.min(to, m.at + m.length), PENS[m.color % PENS.length]]); }
   const edge = [...new Set([from, to, ...cut.flatMap(c => [c[0], c[1]])])].sort((a, b) => a - b), out = []; for (let i = 0; i + 1 < edge.length; i++) { const t = n.text.slice(edge[i], edge[i + 1]), c = cut.filter(q => q[0] <= edge[i] && q[1] >= edge[i + 1]).pop(); if (!c) out.push(t); else { const e = el('span', {}, t); e.style.color = c[2]; out.push(e); } } return out;
 }
 function drawing(strokes) {
@@ -81,11 +49,28 @@ function drawing(strokes) {
   return svg;
 }
 export function paint(e, world) { const w = WORLD[world] ?? WORLD.void; e.style.setProperty('--a', w[0]); e.style.setProperty('--b', w[1]); e.style.setProperty('--c', w[2]); return w; }
-export const shut = world => { const c = el('div', { class: 'card shut' }, el('div', { class: 'page' }, eclipse())); paint(c, world); return c; };
+const keyhole = () => s('svg', { viewBox: '5.5 1 13 22', class: 'key', 'aria-hidden': 'true' }, s('path', { d: 'M12 1.5a5.6 5.6 0 0 0-2.3 10.7v7.6l2.3 2.7 3-3-1.7-1.8 1.7-1.7-1.6-1.7 1-2.1A5.6 5.6 0 0 0 12 1.5Zm0 2.7a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2Z', fill: 'currentColor', 'fill-rule': 'evenodd' }));
+/// A closed note. With a name on the outside it is one with its own password.
+export const shut = (world, name = null) => { const c = el('div', { class: 'card shut' }, el('div', { class: 'page' }, el('div', {}, eclipse(), name == null ? null : el('p', { dir: 'auto' }, keyhole(), name)))); paint(c, world); return c; };
+/// Few words are big, but the longest one still has to fit on its line.
+function snug(page, pt) {
+  if (!page.isConnected) return; page.classList.add('whole'); let k = pt; page.style.setProperty('--pt', k);
+  for (let i = 0; i < 4; i++) { const over = Math.max(...[...page.querySelectorAll('p')].map(p => p.clientWidth ? p.scrollWidth / p.clientWidth : 1)); if (over <= 1.004 || k <= 16) break; k = Math.max(16, Math.floor(2 * k / over) / 2 - (i ? 0.5 : 0)); page.style.setProperty('--pt', k); } page.classList.remove('whole');
+}
+const TALL = [[0x900, 0xD7F, 1.46], [0xD80, 0xDFF, 1.40], [0xE00, 0xEFF, 1.32], [0xF00, 0xFFF, 1.60], [0x1000, 0x109F, 2], [0x1780, 0x17FF, 1.85]], between = (c, a, b) => c >= a && c <= b;
+/// Letters that a typeface does not have keep their normal size, and scripts with tall letters get more room between the lines. The app does the same in World.swift.
+function suited(voice, t) {
+  let [fit, line] = VOICE[voice] ?? VOICE.clean, all = 0, strange = 0, tall = 0; const own = /^(wide|grotesk|mono|sci|pixel|hand)$/.test(voice), cyrillic = /^(wide|pixel|hand)$/.test(voice), urdu = voice !== 'mono' && document.documentElement.lang.startsWith('ur');
+  for (const x of t.slice(0, 4000)) {
+    const c = x.codePointAt(0); if (c <= 64 || !/\p{Alphabetic}/u.test(x)) continue; all++; if (c < 0x250 || between(c, 0x1E00, 0x1EFF)) continue;
+    if (!(cyrillic && between(c, 0x400, 0x52F))) strange++; for (const [a, b, h] of TALL) if (between(c, a, b)) tall = Math.max(tall, h); if (urdu && (between(c, 0x600, 0x77F) || between(c, 0xFB50, 0xFDFF) || between(c, 0xFE70, 0xFEFF))) tall = Math.max(tall, 1.8);
+  }
+  if (own && strange * 2 > all) { fit = 1; line = 1.3; } return [fit, Math.max(line, tall * fit)];
+}
 /// tick: called with the number of a line when its box is tapped.
 export function card(n, tick = null) {
-  const c = el('div', { class: 'card voice-' + n.voice }), page = el('div', { class: 'page' }), w = paint(c, n.world), [fit, line] = VOICE[n.voice] ?? VOICE.clean, right = rtl(n.text); page.style.setProperty('--fit', fit); page.style.setProperty('--line', line); page.style.setProperty('--pt', points(n.text, n.size));
-  const body = planet(n.body, progress(n.text), w[2]); if (body) { page.append(body, el('i', { class: 'air' })); if (right) c.classList.add('right'); } let at = 0;
+  const c = el('div', { class: 'card voice-' + n.voice }), page = el('div', { class: 'page' }), w = paint(c, n.world), [fit, line] = suited(n.voice, n.text), pt = points(n.text, n.size), done = progress(n.text); page.style.setProperty('--fit', fit); page.style.setProperty('--line', line); page.style.setProperty('--pt', pt); if (/[\uAC00-\uD7A3]/.test(n.text)) page.style.wordBreak = 'keep-all';   // Korean keeps its words whole
+  if (done != null) { page.append(moon(done), el('i', { class: 'air' })); if (rtl(n.text)) c.classList.add('right'); } if (!n.size && pt > 18) { requestAnimationFrame(() => snug(page, pt)); document.fonts?.ready.then(() => snug(page, pt)); } let at = 0;
   n.text.split('\n').forEach((t, i) => {
     const on = t.startsWith('☑ '), todo = on || t.startsWith('☐ '), p = el('p', { dir: rtl(t) ? 'rtl' : 'ltr', class: todo ? (on ? 'do done' : 'do') : null });
     if (!todo) p.append(...words(n, at, at + t.length)); else { const mark = tick ? el('button', { type: 'button', role: 'checkbox', 'aria-checked': on, 'aria-label': t.slice(2), class: 'tick' }, box(on, w[2])) : box(on, w[2]); if (tick) { mark.addEventListener('click', () => tick(i)); } p.append(mark, el('span', {}, ...words(n, at + 2, at + t.length, on))); }

@@ -2,7 +2,6 @@
 export const HOME = 'https://10lbsislu.github.io/astronot/';
 export const WORLDS = ['void', 'andromeda', 'aurora', 'nova', 'solar', 'neptune', 'mars', 'ice', 'saturn', 'orchid', 'emerald', 'horizon', 'cosmos', 'mono'];
 export const VOICES = ['clean', 'round', 'serif', 'wide', 'light', 'grotesk', 'mono', 'sci', 'pixel', 'hand'];
-export const BODIES = ['moon', 'saturn', 'earth', 'mars', 'jupiter', 'neptune', 'sun', 'hole'];
 export class Fault extends Error { constructor(kind) { super(kind); this.kind = kind; } }
 const te = new TextEncoder(), td = new TextDecoder(), cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
 
@@ -29,7 +28,7 @@ async function key(answer, salt, use) {
 
 export async function make(n, { from = '', question = '', answer = '', notBefore = null, once = false } = {}) {
   const b = new Out(), field = (t, d) => { if (d.length) { b.byte(t); b.varint(d.length); b.put(d); } }, num = v => { const o = new Out(); o.varint(Math.max(0, Math.floor(v))); return o.data; };
-  field(1, te.encode(n.text)); field(2, [Math.max(0, WORLDS.indexOf(n.world)), Math.max(0, VOICES.indexOf(n.voice)), n.size || 0, n.body ?? 1]); field(3, te.encode([...from].slice(0, 40).join('')));
+  field(1, te.encode(n.text)); field(2, [Math.max(0, WORLDS.indexOf(n.world)), Math.max(0, VOICES.indexOf(n.voice)), n.size || 0]); field(3, te.encode([...from].slice(0, 40).join('')));
   if (notBefore) field(7, num(notBefore / 60000)); if (once) field(8, [1]); field(9, crypto.getRandomValues(new Uint8Array(8))); field(10, num((n.created ?? Date.now()) / 60000));
   let flags = 1, body = b.data;
   if (typeof CompressionStream !== 'undefined') { try { const z = new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); if (z.length < body.length) { body = z; flags |= 8; } } catch { } }
@@ -48,11 +47,11 @@ export function open(hash) {
   return { question, async open(answer) { let body; if (!plain(answer)) throw new Fault('wrong'); try { body = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: salt.slice(0, 12) }, await key(answer, salt, 'decrypt'), rest)); } catch { throw new Fault('wrong'); } return letter(body, zipped); } };
 }
 function letter(d, zipped) {
-  const body = zipped ? inflate(d) : d, r = new Reader(body), n = { text: '', world: 'void', voice: 'clean', size: 0, body: 1, from: '', strokes: [], marks: [], sealed: null, once: false, created: Date.now() }; let id = '', whole = false;
+  const body = zipped ? inflate(d) : d, r = new Reader(body), n = { text: '', world: 'void', voice: 'clean', size: 0, from: '', strokes: [], marks: [], sealed: null, once: false, created: Date.now() }; let id = '', whole = false;
   while (!r.done) {
     const t = r.byte(), v = r.take(r.count()), s = new Reader(v);
     if (t === 1) n.text = td.decode(v);
-    else if (t === 2) { if (v.length < 4) throw new Fault('broken'); n.world = WORLDS[Math.min(v[0], WORLDS.length - 1)]; n.voice = VOICES[Math.min(v[1], VOICES.length - 1)]; n.size = Math.min(4, v[2]); n.body = v[3] <= BODIES.length ? v[3] : 1; }
+    else if (t === 2) { if (v.length < 3) throw new Fault('broken'); n.world = WORLDS[Math.min(v[0], WORLDS.length - 1)]; n.voice = VOICES[Math.min(v[1], VOICES.length - 1)]; n.size = Math.min(4, v[2]); }
     else if (t === 3) n.from = td.decode(v);
     else if (t === 5) { for (let c = Math.min(2000, s.count()); c > 0; c--) { const kind = Math.min(1, s.count()), color = s.count(), width = Math.max(1, Math.min(60, s.count() / 4)), m = s.count(), p = []; if (m > 20000) throw new Fault('broken'); let x = 0, y = 0; for (let i = 0; i < m; i++) { x += s.zigzag(); y += s.zigzag(); p.push(Math.max(-100, Math.min(500, x / 2)), Math.max(-100, Math.min(6000, y / 2))); } n.strokes.push({ kind, color, width, points: p }); } }
     else if (t === 6) { for (let c = Math.min(500, s.count()); c > 0; c--) n.marks.push({ at: s.count(), length: s.count(), color: s.count() }); }

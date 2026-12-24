@@ -1,4 +1,4 @@
-Astronot uses these typefaces. All of them are under the SIL Open Font License, Version 1.1.
+astroNOT uses these typefaces. All of them are under the SIL Open Font License, Version 1.1.
 
 Unbounded, Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
 Space Grotesk, Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
@@ -6,8 +6,9 @@ Space Mono, Copyright 2016 The Space Mono Project Authors (https://github.com/go
 Michroma, Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
 Pixelify Sans, Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
 Caveat, Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+Archivo, Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo), for the logo and the web page
 
-They were cut down to the characters Astronot needs and carry the names AstroWide, AstroGrotesk, AstroMono, AstroSci, AstroPixel and AstroHand inside the app.
+They were cut down to the characters astroNOT needs and carry the names AstroWide, AstroGrotesk, AstroMono, AstroSci, AstroPixel and AstroHand inside the app.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

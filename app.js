@@ -1,6 +1,6 @@
 // The page has two faces: what the app is, and, for an address with a note in it, the note.
 import { make, open, plain, WORLDS } from './link.js';
-import { card, shut, planet, eclipse, well, el, paint, toggle, WORLD } from './note.js';
+import { card, shut, eclipse, well, el, paint, toggle, WORLD } from './note.js';
 import { LANGS } from './langs.js';
 const STORE = 'https://apps.apple.com/app/id6851611914', $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms)), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ua = navigator.userAgent, android = /Android/.test(ua), ios = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
@@ -25,7 +25,7 @@ const stage = $('#signal'), show = (...parts) => { stage.replaceChildren(...part
 
 // ---- the note inside the address
 async function signal() {
-  const here = location.hash; document.body.classList.add('note'); show(el('div', { class: 'scan' }, el('i'), el('i'), el('i'), planet(3)), el('p', { class: 'soft' }, w('signal.scan'))); await wait(calm ? 300 : 1500); if (here !== location.hash) return;
+  const here = location.hash; document.body.classList.add('note'); show(el('div', { class: 'scan' }, el('i'), el('i'), el('i'), el('img', { src: 'mark.svg', alt: '', width: 64, height: 64 })), el('p', { class: 'soft' }, w('signal.scan'))); await wait(calm ? 300 : 1500); if (here !== location.hash) return;
   try { const got = open(here); got.open ? locked(got) : arrived(got); } catch (e) { lost('signal.lost', e.kind === 'newer' ? 'signal.newer' : 'signal.broken'); }
 }
 const sender = n => { const e = el('h1', { class: 'from' }, n.from ? w('beam.message.from', n.from) : w('beam.message')); e.style.color = (WORLD[n.world] ?? WORLD.void)[2]; return e; };
@@ -48,8 +48,8 @@ const actions = n => el('div', { class: 'row' }, get('main'), button(w('signal.a
 
 // ---- write back, right here
 function write(n) {
-  const mine = { text: '', world: n?.world ?? 'andromeda', voice: 'clean', size: 0, body: 1 + Math.floor(Math.random() * 8) }, area = el('textarea', { rows: 4, maxlength: 4000, dir: 'auto', placeholder: w('web.hint'), 'aria-label': w('web.hint') }), page = el('div', { class: 'page' }), c = el('div', { class: 'card edit' }, page), skies = el('div', { class: 'skies' }), name = el('input', { class: 'field', type: 'text', maxlength: 40, autocomplete: 'given-name', placeholder: w('settings.name'), 'aria-label': w('settings.name') });
-  const look = world => { mine.world = world; const col = paint(c, world); page.querySelector('.planet')?.remove(); page.prepend(planet(mine.body, null, col[2])); for (const b of skies.children) b.setAttribute('aria-pressed', b.dataset.world === world); }; page.append(area);
+  const mine = { text: '', world: n?.world ?? 'andromeda', voice: 'clean', size: 0 }, area = el('textarea', { rows: 4, maxlength: 4000, dir: 'auto', placeholder: w('web.hint'), 'aria-label': w('web.hint') }), page = el('div', { class: 'page' }), c = el('div', { class: 'card edit' }, page), skies = el('div', { class: 'skies' }), name = el('input', { class: 'field', type: 'text', maxlength: 40, autocomplete: 'given-name', placeholder: w('settings.name'), 'aria-label': w('settings.name') });
+  const look = world => { mine.world = world; paint(c, world); for (const b of skies.children) b.setAttribute('aria-pressed', b.dataset.world === world); }; page.append(area);
   for (const k of WORLDS) { const b = el('button', { type: 'button', 'data-world': k, 'aria-label': k }); paint(b, k); b.addEventListener('click', () => look(k)); skies.append(b); } look(mine.world);
   const url = async () => { mine.text = area.value.trim(); if (!mine.text) { area.focus(); return null; } return make({ ...mine, created: Date.now() }, { from: name.value.trim() }); }, copy = async u => { try { await navigator.clipboard.writeText(u); say(w('web.copied')); } catch { prompt(w('web.copy'), u); } };
   const send = button(w(navigator.share ? 'beam.send' : 'web.copy'), async () => { const u = await url(); if (!u) return; if (!navigator.share) return copy(u); try { await navigator.share({ title: name.value.trim() ? w('beam.message.from', name.value.trim()) : w('beam.message'), url: u }); } catch (e) { if (e.name !== 'AbortError') copy(u); } });
@@ -59,10 +59,11 @@ function write(n) {
 // ---- the front page
 function front() {
   document.body.classList.remove('note'); const slot = $('#live'); let list = w('start.list'), old;
-  const draw = () => { const c = card({ text: list, world: 'neptune', voice: 'clean', size: 1, body: 1 }, i => { list = toggle(list, i); draw(); slot.querySelectorAll('.tick')[[...list.split('\n').slice(0, i)].filter(x => /^[☐☑] /.test(x)).length]?.focus(); }); old ? old.replaceWith(c) : slot.replaceChildren(c); old = c; }; draw();
-  const hello = el('a', { href: '#write' }, card({ text: w('start.hello'), world: 'andromeda', voice: 'wide', size: 0, body: 2 }));
-  $('#shelf').replaceChildren(hello, card({ text: w('start.beam'), world: 'nova', voice: 'clean', size: 0, body: 4 }), shut('void'), card({ text: w('start.look'), world: 'emerald', voice: 'mono', size: 0, body: 3 }));
-  const now = new Date(), clock = () => { const d = new Date(); $('#date').textContent = d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }); $('#time').textContent = new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit' }).formatToParts(d).filter(p => p.type === 'hour' || p.type === 'minute').map(p => p.value).join(':'); setTimeout(clock, 60000 - Date.now() % 60000); }; if (!front.on) { front.on = true; clock(); }
+  const draw = () => { const c = card({ text: list, world: 'neptune', voice: 'clean', size: 1 }, i => { list = toggle(list, i); draw(); slot.querySelectorAll('.tick')[[...list.split('\n').slice(0, i)].filter(x => /^[☐☑] /.test(x)).length]?.focus(); }); old ? old.replaceWith(c) : slot.replaceChildren(c); old = c; }; draw();
+  const hello = el('a', { href: '#write' }, card({ text: w('start.hello'), world: 'andromeda', voice: 'wide', size: 0 }));
+  $('#shelf').replaceChildren(hello, card({ text: w('start.beam'), world: 'nova', voice: 'clean', size: 0 }), card({ text: w('start.look'), world: 'emerald', voice: 'mono', size: 0 }));
+  $('#locked').replaceChildren(shut('void', w('lock.ask')));
+  const clock = () => { const d = new Date(); $('#date').textContent = d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }); $('#time').textContent = new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit' }).formatToParts(d).filter(p => p.type === 'hour' || p.type === 'minute').map(p => p.value).join(':'); setTimeout(clock, 60000 - Date.now() % 60000); }; if (!front.on) { front.on = true; clock(); }
 }
 const route = () => { if (location.hash === '#write') { document.body.classList.add('note'); write(); } else if (location.hash.length > 9) signal(); else front(); };
 
