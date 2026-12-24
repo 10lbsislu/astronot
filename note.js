@@ -55,7 +55,8 @@ export const shut = (world, name = null) => { const c = el('div', { class: 'card
 /// Few words are big, but the longest one still has to fit on its line.
 function snug(page, pt) {
   if (!page.isConnected) return; page.classList.add('whole'); let k = pt; page.style.setProperty('--pt', k);
-  for (let i = 0; i < 4; i++) { const over = Math.max(...[...page.querySelectorAll('p')].map(p => p.clientWidth ? p.scrollWidth / p.clientWidth : 1)); if (over <= 1.004 || k <= 16) break; k = Math.max(16, Math.floor(2 * k / over) / 2 - (i ? 0.5 : 0)); page.style.setProperty('--pt', k); } page.classList.remove('whole');
+  const wrap = (p, v) => { p.style.whiteSpace = v; }, short = [...page.querySelectorAll('p')].filter(p => { if (p.textContent.length > 16 || !BREAKS.test(p.textContent)) return false; wrap(p, 'nowrap'); if (p.scrollWidth < p.clientWidth * 1.2) return true; wrap(p, ''); return false; });   // a short line without spaces does not leave a letter or two alone on the next one
+  for (let i = 0; i < 4; i++) { const over = Math.max(...[...page.querySelectorAll('p')].map(p => p.clientWidth ? p.scrollWidth / p.clientWidth : 1)); if (over <= 1.004 || k <= 16) break; k = Math.max(16, Math.floor(2 * k / over) / 2 - (i ? 0.5 : 0)); page.style.setProperty('--pt', k); } page.classList.remove('whole'); short.forEach(p => wrap(p, ''));
 }
 const TALL = [[0x900, 0xD7F, 1.46], [0xD80, 0xDFF, 1.40], [0xE00, 0xEFF, 1.32], [0xF00, 0xFFF, 1.60], [0x1000, 0x109F, 2], [0x1780, 0x17FF, 1.85]], between = (c, a, b) => c >= a && c <= b;
 /// Letters that a typeface does not have keep their normal size, and scripts with tall letters get more room between the lines. The app does the same in World.swift.
